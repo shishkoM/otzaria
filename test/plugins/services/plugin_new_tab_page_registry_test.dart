@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:otzaria/plugins/models/installed_plugin.dart';
+import 'package:otzaria/plugins/models/plugin_manifest.dart';
 import 'package:otzaria/core/windowing/app_window_keys.dart';
 import 'package:otzaria/plugins/services/plugin_page_launcher.dart';
 import 'package:otzaria/plugins/repository/plugin_registry_repository.dart';
@@ -7,8 +9,24 @@ import 'package:otzaria/plugins/services/plugin_new_tab_page_registry.dart';
 
 class _OwnerRepository extends Fake implements PluginRegistryRepository {
   final owner = Completer<String?>();
+  InstalledPlugin? installed;
+  @override
+  Future<InstalledPlugin?> getPlugin(String pluginId) async => installed;
   @override
   Future<String?> getNewTabPageOwner() => owner.future;
+}
+
+class _MultiInstancePlugin extends Fake implements InstalledPlugin {
+  @override
+  PluginManifest get manifest => PluginManifest.fromJson({
+    'id': 'test.new-tab.first',
+    'name': 'Test',
+    'version': '1.0.0',
+    'entrypoint': 'index.html',
+    'contributes': {
+      'toolTab': {'allowMultipleInstances': true},
+    },
+  });
 }
 
 void main() {
@@ -47,6 +65,40 @@ void main() {
       expect(inA, isEmpty);
       expect(inB, [first]);
       expect(launcher.hasPendingFor(first), isTrue);
+    });
+
+    test('plus creates one new tab per click for a multi-instance owner', () async {
+      final repository = _OwnerRepository()
+        ..installed = _MultiInstancePlugin();
+      repository.owner.complete(first);
+      final local = PluginNewTabPageRegistry.forTesting(repository)
+        ..register(first);
+      final keys = AppWindowKeys();
+      final launcher = PluginPageLauncher.instance;
+      var primary = 0;
+      var extra = 0;
+      void navigate(String id) { primary++; }
+      String? openExtra(String id) => 'test-instance-${++extra}';
+      launcher.register(keys, navigate);
+      launcher.registerInstanceOpener(
+        keys,
+        openExtra,
+        hasOpenTab: (_) => primary + extra > 0,
+      );
+      addTearDown(() {
+        launcher.unregister(keys, navigate);
+        launcher.unregisterInstanceOpener(keys, openExtra);
+        launcher.forgetWindow(921);
+        local.dispose();
+        AppWindowKeys.resetForTest();
+      });
+      await local.open(windowKeys: keys, viewId: 921);
+      await local.open(windowKeys: keys, viewId: 921);
+      await local.open(windowKeys: keys, viewId: 921);
+      expect(primary, 1);
+      expect(extra, 2);
+      expect(launcher.hasPendingFor(first, instanceId: 'test-instance-1'), isTrue);
+      expect(launcher.hasPendingFor(first, instanceId: 'test-instance-2'), isTrue);
     });
 
     test('is hidden until a plugin registers', () {

@@ -54,6 +54,23 @@ class PluginNewTabPageRegistry extends ChangeNotifier {
       return;
     }
     selectOwner(pluginId);
+    final plugin = await (repositoryForTesting ?? _repository).getPlugin(pluginId);
+    if (plugin?.manifest.allowMultipleInstances == true) {
+      // The native + creates a tab directly, rather than focusing the primary
+      // WebView and asking its JavaScript to open another instance.
+      PluginPageLauncher.instance.openInNewTab(
+        pluginId,
+        events: [
+          (
+            topic: 'plugin.page_opened',
+            payload: const {'source': 'newTabButton', 'newTabCreated': true},
+          ),
+        ],
+        windowKeys: owner,
+        viewId: viewId,
+      );
+      return;
+    }
     PluginPageLauncher.instance.open(
       pluginId,
       topic: 'plugin.page_opened',
