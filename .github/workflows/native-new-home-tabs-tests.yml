@@ -1,0 +1,21 @@
+name: Native new-home tabs verification
+on:
+  push:
+    branches: [fix/native-new-home-tabs]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version: 3.47.7
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze lib/plugins/services/plugin_new_tab_page_registry.dart test/plugins/services/plugin_new_tab_page_registry_test.dart
+      - run: flutter test test/plugins/services/plugin_new_tab_page_registry_test.dart
