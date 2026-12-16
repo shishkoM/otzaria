@@ -1,0 +1,54 @@
+name: Verify native plus and icon permissions
+on:
+  push:
+    branches: ['ci/verify-new-tab-7546']
+permissions:
+  contents: read
+jobs:
+  plus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version: 3.50.1
+      - run: flutter pub get --enforce-lockfile
+      - name: Formatting
+        run: |
+          dart format lib/navigation/view/main_window_screen.dart lib/plugins/bridge/plugin_bridge_adapter.dart lib/plugins/services/plugin_new_tab_page_registry.dart lib/plugins/services/plugin_new_tab_page_service.dart lib/plugins/services/plugin_page_launcher.dart lib/tools/open_tool_tab.dart test/navigation/custom_title_bar_test.dart test/plugins/services/plugin_new_tab_page_registry_test.dart test/plugins/services/plugin_new_tab_page_service_test.dart
+          git diff --unified=1 -- lib/navigation/view/main_window_screen.dart lib/plugins/bridge/plugin_bridge_adapter.dart lib/plugins/services/plugin_new_tab_page_registry.dart lib/plugins/services/plugin_new_tab_page_service.dart lib/plugins/services/plugin_page_launcher.dart lib/tools/open_tool_tab.dart test/navigation/custom_title_bar_test.dart test/plugins/services/plugin_new_tab_page_registry_test.dart test/plugins/services/plugin_new_tab_page_service_test.dart
+          git restore -- lib/navigation/view/main_window_screen.dart lib/plugins/bridge/plugin_bridge_adapter.dart lib/plugins/services/plugin_new_tab_page_registry.dart lib/plugins/services/plugin_new_tab_page_service.dart lib/plugins/services/plugin_page_launcher.dart lib/tools/open_tool_tab.dart test/navigation/custom_title_bar_test.dart test/plugins/services/plugin_new_tab_page_registry_test.dart test/plugins/services/plugin_new_tab_page_service_test.dart
+      - name: New tab registration, placement and routing
+        run: >-
+          flutter test --no-pub --reporter expanded --concurrency=3
+          test/plugins/services/plugin_new_tab_page_service_test.dart
+          test/plugins/services/plugin_new_tab_page_registry_test.dart
+          test/plugins/services/plugin_page_launcher_new_instance_test.dart
+          test/plugins/repository/plugin_registry_repository_test.dart
+          test/plugins/storage/plugin_system_database_install_test.dart
+          test/plugins/bloc/plugin_system_bloc_new_tab_page_test.dart
+          test/tabs/bloc/tool_tab_dedupe_test.dart
+          test/navigation/custom_title_bar_test.dart
+      - name: Analyze
+        if: always()
+        run: flutter analyze --no-pub
+  icons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 5124c2e023bfaf5d62d71181c84c30bfe0d0e5f4
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version: 3.50.1
+      - run: flutter pub get --enforce-lockfile
+      - name: Icon permission catalog and rendering
+        run: >-
+          flutter test --no-pub --reporter expanded
+          test/plugins/models/plugin_api_catalog_test.dart
+          test/plugins/bridge/plugin_icon_api_test.dart
