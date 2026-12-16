@@ -3489,12 +3489,15 @@ export interface OtzariaGlobal {
 
   /**
    * Registers this plugin page as the target of the reader "+" button.
+   * Since 0.9.99, newTab saves whether "+" opens a new tab at the end
+   * (requires allowMultipleInstances). Only that tab receives page_opened
+   * with source: 'newTabButton' and newTabCreated: true.
    * Pass { enabled: false } to remove this plugin registration.
    * Requires navigation.write.
    */
   call(
     method: 'plugin.setNewTabPage',
-    payload?: { enabled?: boolean }
+    payload?: { enabled?: boolean; newTab?: boolean }
   ): Promise<OtzariaResponse<boolean>>;
 
   /** שומר מצב שחזור ב-`plugin.boot.restore`; מצב שאינו null מאפשר פינוי אוטומטי של הכרטיסייה. */
