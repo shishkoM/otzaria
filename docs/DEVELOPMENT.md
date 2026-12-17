@@ -30,6 +30,11 @@
 - דיונים נוספים כוללים [תוספים ו־API #3195](https://github.com/Otzaria/otzaria/issues/3195), [נתוני היברו ואוצר החכמה #1304](https://github.com/Otzaria/otzaria/issues/1304), [פרטי ספרי אוצר החכמה #2091](https://github.com/Otzaria/otzaria/issues/2091), [ביוגרפיות #5203](https://github.com/Otzaria/otzaria/issues/5203), [פלוס בעיון #1840](https://github.com/Otzaria/otzaria/issues/1840), [גלילה ב־PDF #2960](https://github.com/Otzaria/otzaria/issues/2960) ו־[הדבקת מראה מקום כקישור #7426](https://github.com/Otzaria/otzaria/issues/7426). הדיון האחרון עדיין פתוח.
 - לפני שינוי SDK עתידי רצוי להפריד אבחנה מהצעת מימוש. למשל, בכרטיסים חסר מנגנון כתיבה מותנית שיכול להבטיח עקביות בין כל הגרסאות. בהעתקה נקייה נדרשת בדיקת ממשק מורשה ללוח. אלו צרכים לדיון אם יתבקשו.
 
+### הבחנה בין כותרת אוצר החכמה לזהות התוסף (אימות upstream)
+
+- [Otzaria PR #5687](https://github.com/Otzaria/otzaria/pull/5687) (מוזג ב־25.11.2026 בעקבות [#2091](https://github.com/Otzaria/otzaria/issues/2091)) שינה את `ExternalLibraryBook.title` במארח: כאשר קיים כרך שונה מהשם, כותרת התצוגה כוללת שם וכרך. השם הגולמי נשמר ב־`catalogTitle`. לעומת זאת `PluginBookIdentity.bookIdOf` ו־`toJson` בחוזה התוספים ממשיכים להשתמש בשם הקטלוג המקורי, ללא הכרך. [קוד זהות הספר ב־dev שנבדק](https://github.com/Otzaria/otzaria/blob/e0293da15e5f3a0bcbe2fe9e67a5b9ab687bc2cf/lib/plugins/models/plugin_book_identity.dart) · [מודל הספר](https://github.com/Otzaria/otzaria/blob/e0293da15e5f3a0bcbe2fe9e67a5b9ab687bc2cf/lib/models/books.dart).
+- אין להסיק משינוי `book.title` במארח שכל תשובת API לתוסף מכילה שם מורכב. [#6665](https://github.com/Otzaria/otzaria/pull/6665) חשף את עמודת `volume` בשאילתת מסד, והקטלוג 302 משתמש ביכולת זו תוך תאימות לקטלוג ישן. לשמור כרך בתצוגה בלי להכפילו ובלי לשנות מזהים יציבים. אין דרישה במסמך זה לפתוח PR חדש או לשנות את המימוש הקיים.
+
 ## בדיקות תאימות לתוספים
 
 - **קריאת ספרים במנות** · יש להמשיך גם אחרי מנה קטנה עד לקבלת `nextCursor: null`. החלפת ספרייה או מסנן מחייבת התחלה מחדש. כשל באמצע הקריאה אינו מצדיק שמירת רשימה חלקית.
