@@ -1,0 +1,3 @@
+# Agent instructions
+
+Read and apply the complete [AGENTS.md](https://github.com/shishkoM/otzaria/blob/docs/development-handoff/AGENTS.md), [project development document](https://github.com/shishkoM/otzaria/blob/docs/development-handoff/docs/DEVELOPMENT.md) and [change log](https://github.com/shishkoM/otzaria/blob/docs/development-handoff/docs/AGENT-CHANGES.md) before any work, together with the working branch instructions. Record every change. **Never open or create an Issue or PR (including drafts or reopening) in any public repository without the user's explicit request or approval for that specific action and target.** Access permissions do not constitute approval. The linked instructions are canonical; this file is an entry point.
