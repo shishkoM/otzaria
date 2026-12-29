@@ -4,6 +4,10 @@ permissions:
   contents: write
 
 on:
+  # Israel 07:00, with a local-time gate for daylight saving.
+  schedule:
+    - cron: '0 4 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
     inputs:
       build_windows:
@@ -49,9 +53,24 @@ on:
     types: [published]
 
 jobs:
+  scheduled_gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Asia/Jerusalem date +%H)" = "07" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   # שדות new_version ו-hotfix בהרצה ידנית: מריצים את סקריפט הגרסה, דוחפים
   # לענף שממנו הופעל ה-workflow, וכל שאר ה-jobs נבנים מה-sha החדש.
   bump_version:
+    needs: [scheduled_gate]
+    if: needs.scheduled_gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.push.outputs.sha || github.sha }}
