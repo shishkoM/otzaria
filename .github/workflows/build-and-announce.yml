@@ -4,6 +4,9 @@ permissions:
   contents: write
 
 on:
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/build-and-announce.yml']
   # Israel 07:00, with a local-time gate for daylight saving.
   schedule:
     - cron: '0 4 * * *'
